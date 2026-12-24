@@ -1094,7 +1094,7 @@ M.defaults.quickfix = {
   valid_only       = false,
   fzf_opts         = {
     ["--multi"]     = true,
-    ["--delimiter"] = "[\\]:]",
+    ["--delimiter"] = "\\]|\31:",
     ["--with-nth"]  = "2..",
   },
   line_field_index = "{3}",
@@ -1127,7 +1127,7 @@ M.defaults.loclist = {
   valid_only       = false,
   fzf_opts         = {
     ["--multi"]     = true,
-    ["--delimiter"] = "[\\]:]",
+    ["--delimiter"] = "\\]|\31:",
     ["--with-nth"]  = "2..",
   },
   line_field_index = "{3}",
@@ -1318,7 +1318,7 @@ M.defaults.treesitter = {
   fzf_opts         = {
     ["--multi"]     = true,
     ["--tabstop"]   = "4",
-    ["--delimiter"] = "[:]",
+    ["--delimiter"] = "\31:",
     ["--with-nth"]  = "2..",
   },
   line_field_index = "{2}",
@@ -1329,7 +1329,7 @@ M.defaults.treesitter = {
   _fmt             = {
     to   = false,
     from = function(s, _)
-      return s:gsub("\t\t", ": ")
+      return s:gsub("\t\t", "\31: ")
     end,
   },
 }
@@ -1348,7 +1348,7 @@ M.defaults.spellcheck = {
   fzf_opts         = {
     ["--multi"]     = true,
     ["--tabstop"]   = "4",
-    ["--delimiter"] = "[:]",
+    ["--delimiter"] = "\31:",
     ["--with-nth"]  = "2..",
   },
   line_field_index = "{2}",
@@ -1655,7 +1655,7 @@ M.defaults.lsp.symbols = {
   async_or_timeout = true,
   -- new formatting options with symbol name at the start
   fzf_opts         = {
-    ["--delimiter"] = string.format("[:%s]", utils.nbsp),
+    ["--delimiter"] = string.format("%s|\31:", utils.nbsp),
     ["--tiebreak"]  = "begin",
     ["--multi"]     = true,
   },
@@ -1695,8 +1695,8 @@ M.defaults.lsp.document_symbols = vim.tbl_deep_extend("force", {}, M.defaults.ls
     ["--tiebreak"]  = "end",
     ["--multi"]     = true,
     ["--tabstop"]   = "4",
-    ["--delimiter"] = "[:]",
-    ["--with-nth"]  = utils.__IS_WINDOWS and "3.." or "2..",
+    ["--delimiter"] = "\31:",
+    ["--with-nth"]  = "2..",
   },
   _fmt        = {
     _from = function(s)

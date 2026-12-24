@@ -607,7 +607,7 @@ M.treesitter = function(opts)
               local node_kind = node.kind and utils.ansi_from_hl(kind2hl(node.kind), node.kind)
               local hls = opts.hls
               local entry = string.format(
-                "[%s]%s%s:%s:%s\t\t[%s] %s", utils.ansi_codes[hls.buf_nr](tostring(bufnr0)),
+                "[%s]%s%s\31:%s\31:%s\t\t[%s] %s", utils.ansi_codes[hls.buf_nr](tostring(bufnr0)),
                 utils.nbsp, utils.ansi_codes[hls.buf_name](bufname0),
                 utils.ansi_codes[hls.buf_linenr](tostring(lnum + 1)),
                 utils.ansi_codes[hls.path_colnr](tostring(col + 1)), node_kind or "", node_text
@@ -719,7 +719,7 @@ M.spellcheck = function(opts)
                 if spell then
                   local hls = opts.hls
                   cb(string.format(
-                    "[%s]%s%s:%s:%-26s\t\t%s", utils.ansi_codes[hls.buf_nr](tostring(bufnr0)),
+                    "[%s]%s%s\31:%s\31:%-26s\t\t%s", utils.ansi_codes[hls.buf_nr](tostring(bufnr0)),
                     utils.nbsp, utils.ansi_codes[hls.buf_name](bufname0),
                     utils.ansi_codes[hls.buf_linenr](tostring(lnum)),
                     utils.ansi_codes[hls.path_colnr](tostring(assert(from) + (lead or 0))),

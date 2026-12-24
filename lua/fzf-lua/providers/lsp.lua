@@ -332,7 +332,7 @@ local function symbol_handler(opts, cb, _, result, ctx, _)
         if opts.__sym_bufnr and not opts.pickers then -- use old format on "global" picker
           -- document_symbols
           entry1 = string.format(
-            "[%s]%s%s:%s:%s\t\t%s", utils.ansi_codes[opts.hls.buf_nr](tostring(opts.__sym_bufnr)),
+            "[%s]%s%s\31:%s\31:%s\t\t%s", utils.ansi_codes[opts.hls.buf_nr](tostring(opts.__sym_bufnr)),
             utils.nbsp, utils.ansi_codes[opts.hls.buf_name](opts.__sym_bufname),
             utils.ansi_codes[opts.hls.buf_linenr](tostring(entry.lnum)),
             utils.ansi_codes[opts.hls.path_colnr](tostring(entry.col)), symbol

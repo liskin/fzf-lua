@@ -420,7 +420,7 @@ end
 ---@param opts table
 ---@return fzf-lua.path.Entry
 function M.entry_to_location(entry, opts)
-  local uri, line0, col0 = entry:match("^(.*://.*):(%d+):(%d+):")
+  local uri, line0, col0 = entry:match("^(.*://.*)\31:(%d+)\31:(%d+)\31:")
   local line = utils.tointeger(line0) or 1
   local col = utils.tointeger(col0) or 1
   if opts.path_shorten and uri and uri:match("file://") then
@@ -484,14 +484,14 @@ function M.entry_to_file(entry, opts, force_uri)
     return M.entry_to_ctag(entry, opts)
   end
   local stripped, idx = (function()
-    -- Returns the first viable path:line?:col? + rest of line
+    -- Returns the first viable path^_:line?^_:col? + rest of line
     -- stripping until the last occurrence of utils.nbsp may err
     -- if the line contents contains utils.nbsp (#2259)
     local parts = utils.strsplit(entry, utils.nbsp)
     local idx0 = 1
     for i = 1, #parts - 1 do
       local s = parts[i] ---@cast s string
-      if s:match(".-:%d+:") then
+      if s:match(".-\31:%d+\31:") then
         break
       end
       idx0 = idx0 + #s + #utils.nbsp
@@ -525,13 +525,8 @@ function M.entry_to_file(entry, opts, force_uri)
     -- neovim's tagstack (see `:help gettagstack`)
     return M.entry_to_location(stripped, opts)
   end
-  local s = utils.strsplit(stripped, ":")
+  local s = utils.strsplit(stripped, "\31:")
   if not s[1] then return {} end
-  if utils.__IS_WINDOWS and M.is_absolute(stripped) then
-    -- adjust split for "C:\..."
-    s[1] = s[1] .. ":" .. s[2]
-    table.remove(s, 2)
-  end
   local file, line, col
   if isURI then
     local loc = M.entry_to_location(stripped, opts)
@@ -539,6 +534,7 @@ function M.entry_to_file(entry, opts, force_uri)
   else
     file, line, col = s[1], s[2], s[3]
   end
+  -- FIXME drop this?
   -- if the filename contains ':' we will have the wrong filename.
   -- test for existence on the longest possible match on the file
   -- system so we can accept files that end with ':', for example:
@@ -566,6 +562,7 @@ function M.entry_to_file(entry, opts, force_uri)
   if bufnr then
     terminal = utils.is_term_buffer(bufnr)
     if terminal then
+      -- FIXME
       file, line = stripped:match("([^:]+):(%d+)")
     end
   elseif file and #file > 0 then -- get bufnr from give path

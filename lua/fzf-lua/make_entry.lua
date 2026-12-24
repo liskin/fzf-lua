@@ -559,12 +559,12 @@ M.lcol = function(entry, opts)
     or "green"
   local filename = entry.filename or vim.api.nvim_buf_get_name(entry.bufnr)
   return string.format(
-    "%s:%s%s%s",
+    "%s\31:%s%s%s",
     -- uncomment to test URIs
     -- "file://" .. filename,
     filename, -- utils.ansi_codes.magenta(filename),
-    tonumber(entry.lnum) == nil and "" or (utils.ansi_codes[hl_linenr](tostring(entry.lnum)) .. ":"),
-    tonumber(entry.col) == nil and "" or (utils.ansi_codes[hl_colnr](tostring(entry.col)) .. ":"),
+    tonumber(entry.lnum) == nil and "" or (utils.ansi_codes[hl_linenr](tostring(entry.lnum)) .. "\31:"),
+    tonumber(entry.col) == nil and "" or (utils.ansi_codes[hl_colnr](tostring(entry.col)) .. "\31:"),
     type(entry.text) ~= "string" and ""
       or (" " .. (opts and opts.trim_entry and vim.trim(entry.text) or entry.text))
   )
@@ -577,20 +577,15 @@ M.file = function(x, opts)
   opts = opts or {}
   local ret = {}
   local icon, hl
-  local colon_start_idx = 1
   if utils.__IS_WINDOWS then
     if string.byte(x, #x) == 13 then
       -- strip ^M added by the "dir /s/b" command
       x = x:sub(1, #x - 1)
     end
-    if path.is_absolute(x) then
-      -- ignore the first colon in the drive spec, e.g c:\
-      colon_start_idx = 3
-    end
   end
-  local colon_idx = x:find(":", colon_start_idx, true) or 0
-  local file_part = colon_idx > 1 and x:sub(1, colon_idx - 1) or x
-  local rest_of_line = colon_idx > 1 and x:sub(colon_idx) or nil
+  local delimiter_idx = x:find("\31:", nil, true) or 0
+  local file_part = delimiter_idx > 1 and x:sub(1, delimiter_idx - 1) or x
+  local rest_of_line = delimiter_idx > 1 and x:sub(delimiter_idx) or nil
   -- strip ansi coloring from path so we can use filters
   -- otherwise the ANSI escape sequence will get in the way
   -- TODO: we only support path modification without ANSI
@@ -701,10 +696,10 @@ M.file = function(x, opts)
   if opts.multiline and rest_of_line then
     opts.multiline = tonumber(opts.multiline) or 1
     -- Sould match both colored and non colored versions of
-    -- PATH:LINE:TEXT and PATH:LINE:COL:TEXT
+    -- PATH^_:LINE^_:TEXT and PATH^_:LINE^_:COL^_:TEXT
     local ansi_num = "[%[%d;m]"
-    local filespec = rest_of_line:match(string.format("^:%s-:%s-:", ansi_num, ansi_num))
-      or rest_of_line:match(string.format("^:%s-:", ansi_num))
+    local filespec = rest_of_line:match(string.format("^\31:%s-\31:%s-\31:", ansi_num, ansi_num))
+      or rest_of_line:match(string.format("^\31:%s-\31:", ansi_num))
     if filespec then
       rest_of_line = filespec .. "\n" .. string.rep(" ", 4) .. rest_of_line:sub(#filespec + 1)
     end

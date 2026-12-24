@@ -75,12 +75,13 @@ end
 
 ---@return string
 function Previewer.base:fzf_delimiter()
-  -- set delimiter to ':'
-  -- entry format is 'file:line:col: text'
+  -- set delimiter to '^_:'
+  -- entry format is 'file^_:line^_:col^_: text'
   local delim = self.opts.fzf_opts and self.opts.fzf_opts["--delimiter"]
   if not delim then
-    delim = "[:]"
+    delim = "\31:"
   elseif not delim:match(":") then
+    -- FIXME (wtf)
     if delim:match("%[.*%]") then
       delim = delim:gsub("%]", ":]")
     else
